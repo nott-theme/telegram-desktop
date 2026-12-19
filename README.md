@@ -8,6 +8,10 @@ Nótt and Dagr, the dark and light variants of [NOTT theme](https://github.com/n
 
 Download [`NOTT Nótt.tdesktop-theme`](./NOTT%20Nótt.tdesktop-theme) or [`NOTT Dagr.tdesktop-theme`](./NOTT%20Dagr.tdesktop-theme) and open it with Telegram Desktop. Click **Apply this theme** in the preview, then **Keep changes**.
 
+### Chat background
+
+The theme sets colours only, not a picture. For the picture behind the chats, download **Shift** from [nott-theme/wallpapers](https://github.com/nott-theme/wallpapers) or [nottlab.org/theme](https://nottlab.org/theme#wallpapers): `nott/shift-desktop.png` for Nótt, `dagr/shift-desktop.png` for Dagr. Then set it in **Settings → Chat Settings → Choose from file**.
+
 ## Manual install
 
 1. Download the `.tdesktop-theme` file for the variant you want.
