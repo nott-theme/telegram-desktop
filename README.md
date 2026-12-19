@@ -1,0 +1,28 @@
+# NOTT for Telegram Desktop
+
+Nótt and Dagr, the dark and light variants of [NOTT theme](https://github.com/nott-theme/nott), for Telegram Desktop.
+
+<!-- screenshot -->
+
+## Install
+
+Download [`NOTT Nótt.tdesktop-theme`](./NOTT%20Nótt.tdesktop-theme) or [`NOTT Dagr.tdesktop-theme`](./NOTT%20Dagr.tdesktop-theme) and open it with Telegram Desktop. Click **Apply this theme** in the preview, then **Keep changes**.
+
+## Manual install
+
+1. Download the `.tdesktop-theme` file for the variant you want.
+2. In Telegram Desktop, open **Settings → Chat Settings**.
+3. In the chat background section, click **Choose from file** and select the downloaded file. Telegram accepts theme files there as well as pictures.
+4. Click **Keep changes**. To go back, choose another theme in **Chat Settings**.
+
+The theme sets a flat chat background. Pictures drawn for NOTT are in [nott-theme/wallpapers](https://github.com/nott-theme/wallpapers).
+
+## Contributing
+
+Issues and pull requests are welcome. The colours come from the palette in [nott-theme/nott](https://github.com/nott-theme/nott), so a colour change starts there.
+
+With Node.js 18 or later, run `node scripts/build.mjs` to rebuild both themes and the contrast table. Run `node scripts/build.mjs --check` to check them without writing files. No packages are needed.
+
+## License
+
+[MIT](./LICENSE)
