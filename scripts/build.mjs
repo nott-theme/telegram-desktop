@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 
 const file = path => new URL('../' + path, import.meta.url)
 const read = path => readFileSync(file(path), 'utf8')
-const { nott, dagr } = JSON.parse(read('palette.json')).variants
+const { nott, rokkr, dagr } = JSON.parse(read('palette.json')).variants
 const dark = nott.colors, day = dagr.colors
 const keys = read('scripts/keys.txt').split('\n').filter(k => k && !k.startsWith('#'))
 assert.equal(new Set(keys).size, 587)
@@ -16,17 +16,42 @@ function mix(front, back, opacity) {
   const bytes = rgb(front).map((v, i) => Math.round(v * opacity + bg[i] * (1 - opacity)))
   return '#' + Buffer.from(bytes).toString('hex')
 }
+const contrast = (a, b) => {
+  const [low, high] = [a, b].map(luminance).sort((x, y) => x - y)
+  return (high + 0.05) / (low + 0.05)
+}
+// Rose for a mark with no text on it: Core where it holds 3:1 on the ground, else the Rose accent.
+const markOn = (c, ground) => contrast(c.core, ground) >= 3 ? c.core : c.rose
 const flatten = (fg, bg) => fg.length === 9 ? mix(fg, bg, parseInt(fg.slice(7), 16) / 255) : fg
+
+// Names on a selected message sit on Selection. A name that misses 4.5:1 there is lifted with
+// Foreground in steps of 10%, a palette colour at some opacity, as everywhere else.
+function lifted(names, ground) {
+  const lift = colour => {
+    for (let step = 0; step <= 10; step++) {
+      const lighter = step ? mix(names.fg, colour, step / 10) : colour
+      if (contrast(lighter, ground) >= 4.5) return lighter
+    }
+    return names.fg
+  }
+  return Object.fromEntries(Object.entries(names).map(([k, v]) => [k, /^#[\da-f]{6}$/i.test(v) ? lift(v) : v]))
+}
 
 function theme(variant) {
   const c = variant.colors, light = variant === dagr
+  // Surfaces Telegram keeps dark in every theme (media viewer, calls) take the dark variant's own
+  // colours, and Nótt's under Dagr.
+  const dark = light ? nott.colors : c
   const white = day.base, fill = c['core-fill']
   const field = light ? c.night : c.raised
-  const accent = light ? fill : c.core
+  // Rose as text: Core where it holds 4.5:1 on Base (Nótt), else the Rose accent (Rökkr).
+  const accent = light ? fill : contrast(c.core, c.base) >= 4.5 ? c.core : c.rose
   const pressed = mix(dark.night, fill, 0.1)
-  const badge = light ? c.comment : mix(c.comment, c.base, 0.78)
+  // The muted count is white, so its fill is the first grey that holds white at 4.5:1.
+  const badge = light ? c.comment : [mix(c.comment, c.base, 0.78), c.muted].find(f => contrast(white, f) >= 4.5)
   const selected = mix(c.base, c.selection, 0.16)
-  const check = light ? fill : c.core
+  // Marks on the violet of the active chat and of your own messages.
+  const check = light ? fill : markOn(c, c.selection)
   const link = light ? variant.ansi[12] : c.blue
   const code = light ? variant.ansi[14] : c.cyan
   const selectedDanger = light ? mix(c.fg, variant.ansi[9], 0.04) : c.danger
@@ -34,7 +59,7 @@ function theme(variant) {
   const names = light ? {
     red: selectedDanger, emerald: dagr.ansi[10], orange: c.orange,
     blue: link, violet: c.violet, bright: link, cyan: code,
-  } : { ...c, bright: nott.ansi[12] }
+  } : lifted({ ...c, bright: variant.ansi[12] }, c.selection)
 
   // Strings without a hash refer to earlier entries in the Desktop palette.
   return {
@@ -451,7 +476,7 @@ function theme(variant) {
     profileAdminStartFg: accent,
     notificationsBoxMonitorFg: 'windowFg',
     notificationsBoxScreenBg: dark.selection,
-    notificationSampleUserpicFg: dark.core,
+    notificationSampleUserpicFg: markOn(dark, dark.selection),
     notificationSampleCloseFg: dark.fg2,
     notificationSampleTextFg: dark.fg2,
     notificationSampleNameFg: dark.fg,
@@ -856,7 +881,7 @@ function checks(variant, k) {
 
 const exceptions = {}
 const outputs = new Map()
-for (const variant of [nott, dagr]) {
+for (const variant of [nott, rokkr, dagr]) {
   const content = scheme(theme(variant))
   checks(variant, parse(content))
   outputs.set('NOTT ' + variant.name + '.tdesktop-theme', archive({
@@ -871,10 +896,10 @@ const end = '<!-- contrast:end -->'
 const design = read('DESIGN.md')
 assert(design.indexOf(start) >= 0 && design.indexOf(end) > design.indexOf(start))
 const table = [
-  start, '', '| Pair | Minimum | Nótt | Dagr |', '| --- | ---: | ---: | ---: |',
+  start, '', '| Pair | Minimum | Nótt | Rökkr | Dagr |', '| --- | ---: | ---: | ---: | ---: |',
   ...Array.from(rows, ([label, row]) => {
-    assert(row.Nótt && row.Dagr)
-    return '| ' + [label, row.min, row.Nótt, row.Dagr].join(' | ') + ' |'
+    assert(row.Nótt && row.Rökkr && row.Dagr)
+    return '| ' + [label, row.min, row.Nótt, row.Rökkr, row.Dagr].join(' | ') + ' |'
   }), '', end,
 ].join('\n')
 outputs.set('DESIGN.md', Buffer.from(design.slice(0, design.indexOf(start)) + table +
