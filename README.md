@@ -2,7 +2,13 @@
 
 Nótt, Rökkr and Dagr, the dark, graphite and light variants of [NOTT theme](https://github.com/nott-theme/nott), for Telegram Desktop.
 
-<!-- screenshot -->
+<!-- screenshots -->
+<p><img src="images/nott.png" alt="NOTT Nótt in Telegram Desktop"></p>
+
+<p><img src="images/rokkr.png" alt="NOTT Rökkr in Telegram Desktop"></p>
+
+<p><img src="images/dagr.png" alt="NOTT Dagr in Telegram Desktop"></p>
+<!-- /screenshots -->
 
 ## Install
 
